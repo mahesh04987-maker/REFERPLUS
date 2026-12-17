@@ -590,6 +590,32 @@ testButton.onclick = async () => {
     }
   }
 };
+  const guestTestButton = document.createElement("button");
+guestTestButton.textContent = "Test Guest Security";
+document.body.appendChild(guestTestButton);
+
+guestTestButton.onclick = async () => {
+  await auth.authStateReady();
+
+  if (auth.currentUser) {
+    alert("Please logout first.");
+    return;
+  }
+
+  const db = getFirestore();
+  const ref = doc(db, "users", "jX1GBfmHaCtz984ccpZG");
+
+  try {
+    await getDocFromServer(ref);
+    alert("SECURITY FAIL: Guest read allowed.");
+  } catch (error) {
+    if (error.code === "permission-denied") {
+      alert("PASS: Guest read blocked.");
+    } else {
+      alert("Test inconclusive: " + error.code);
+    }
+  }
+};
 </script>
 
 </body>
