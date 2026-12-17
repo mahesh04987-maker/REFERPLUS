@@ -624,15 +624,67 @@ paymentCard.innerHTML = `
   <p>Basic English Course</p>
   <h2>₹299</h2>
   <p>60 Days Access</p>
-  <img src="./IMG_7391.jpeg"
-       alt="UPI Payment QR"
-       style="width:100%;max-width:240px;
-       display:block;margin:20px auto;">
-  <p>Scan QR using any UPI app.</p>
-  <p>Course access will be activated
-     after payment verification.</p>
+  <button id="subscribeBtn"
+    style="width:100%;font-size:22px;padding:16px;">
+    SUBSCRIBE
+  </button>
 `;
-el("course").appendChild(paymentCard);
+
+el("course").prepend(paymentCard);
+
+const paymentPage = document.createElement("div");
+paymentPage.style.cssText = `
+  position:fixed;
+  inset:0;
+  background:#fff;
+  color:#111;
+  z-index:99999;
+  overflow-y:auto;
+  padding:24px;
+  display:none;
+  text-align:center;
+`;
+
+paymentPage.innerHTML = `
+  <button id="closePayment">← Back</button>
+  <h2>Complete Your Payment</h2>
+  <p>Basic English Course</p>
+  <h1>₹299</h1>
+  <p>60 Days Access</p>
+  <img src="./IMG_7391.jpeg"
+    alt="UPI Payment QR"
+    style="width:100%;max-width:260px;">
+  <p>Scan QR using any UPI app.</p>
+  <label for="paymentUTR">Enter UTR Number</label>
+  <input id="paymentUTR"
+    type="text"
+    placeholder="Enter UTR Number"
+    style="width:90%;padding:12px;margin:12px 0;">
+  <button id="submitPayment" disabled>
+    Submit Payment
+  </button>
+  <p>Payment submission coming soon.</p>
+`;
+
+document.body.appendChild(paymentPage);
+
+el("subscribeBtn").onclick = async () => {
+  await auth.authStateReady();
+  if (!auth.currentUser) {
+    alert("Please login first.");
+    return;
+  }
+  paymentPage.style.display = "block";
+};
+
+el("closePayment").onclick = () => {
+  paymentPage.style.display = "none";
+};
+
+onAuthStateChanged(auth, () => {
+  paymentPage.style.display = "none";
+  el("paymentUTR").value = "";
+});
 </script>
 
 </body>
