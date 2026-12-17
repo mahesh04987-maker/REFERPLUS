@@ -1,243 +1,196 @@
-
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Refer Plus</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refer Plus - Season 01</title>
 <style>
-
-* {box-sizing:border-box;}
-
-body {
-
-  margin:0;
-
-  font-family:Arial,sans-serif;
-
-  background:#f5f7fa;
-
-  color:#172033;
-
-}
-
-header {
-
-  background:#101828;
-
-  color:white;
-
-  padding:25px;
-
-  text-align:center;
-
-  font-size:28px;
-
-  font-weight:bold;
-
-}
-
-.hero {
-
-  text-align:center;
-
-  padding:30px 15px;
-
-}
-
-.card {
-
-  background:white;
-
-  margin:20px auto;
-
-  padding:25px;
-
-  width:90%;
-
-  max-width:420px;
-
-  border-radius:16px;
-
-  box-shadow:0 5px 20px #00000010;
-
-}
-
-.price {
-
-  font-size:42px;
-
-  font-weight:bold;
-
-  color:#16834b;
-
-}
-
-button {
-
-  background:#16834b;
-
-  color:white;
-
-  border:none;
-
-  border-radius:8px;
-
-  padding:15px;
-
-  width:100%;
-
-  font-size:17px;
-
-}
-
-input {
-
-  width:100%;
-
-  padding:14px;
-
-  margin:8px 0;
-
-  border:1px solid #ddd;
-
-  border-radius:8px;
-
-}
-
-.level {
-
-  display:flex;
-
-  justify-content:space-between;
-
-  padding:14px 0;
-
-  border-bottom:1px solid #eee;
-
-}
-
-footer {
-
-  text-align:center;
-
-  padding:25px;
-
-  color:#667085;
-
-  font-size:13px;
-
-}
-
+*{box-sizing:border-box}
+body{margin:0;font:16px Arial;color:#173b59;background:#f1f8ff}
+header{background:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+button{border:0;background:#398fd5;color:white;padding:14px;border-radius:12px;cursor:pointer;font-size:15px}
+nav{display:none;background:white;padding:15px}
+nav button{display:block;width:100%;margin:5px 0;text-align:left;background:#e6f3ff;color:#173b59}
+main{max-width:850px;margin:auto;padding:20px}
+section{display:none}
+section.active{display:block;animation:fade .5s}
+.card{background:white;padding:24px;border-radius:22px;margin:15px 0;box-shadow:0 5px 25px #acd0ed44}
+.hero{background:linear-gradient(130deg,#c8e7ff,white)}
+img{width:100%;border-radius:16px}
+h1{font-size:36px}
+.price{font-size:42px;color:#398fd5}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #c9deef;border-radius:10px}
+#intro{position:fixed;inset:0;background:linear-gradient(140deg,white,#85c7fa);z-index:100;display:grid;place-content:center;text-align:center;overflow:hidden;animation:hide .5s 3s forwards}
+#intro h1{font-size:48px;position:relative}
+.x{position:absolute;font-size:90vw;color:#398fd522;left:15%;top:10%}
+.money{position:absolute;font-size:40px;animation:fly 3s infinite}
+.art{font-size:65px;animation:float 2s infinite}
+@keyframes fly{from{top:110%}to{top:-20%;transform:rotate(180deg)}}
+@keyframes hide{to{visibility:hidden;opacity:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes float{50%{transform:translateY(-10px)}}
+footer{text-align:center;padding:25px;color:#678}
+small{color:#567}
 </style>
-
 </head>
-
 <body>
 
-<header>Refer Plus +</header>
-
-<section class="hero">
-
-<h1>Learn. Grow. Refer.</h1>
-
-<p>Build your confidence with English.</p>
-
-<div class="card">
-
-<h2>English Learning Course</h2>
-
-<div class="price">$3.99</div>
-
-<p>29 Days Course Access</p>
-
-<p>English Grammar</p>
-
-<p>Daily Vocabulary</p>
-
-<p>Speaking Practice</p>
-
-<button onclick="alert('Payment coming soon')">
-
-Get Started
-
-</button>
-
+<div id="intro">
+<div class="x">X</div>
+<span class="money" style="left:10%">💸</span>
+<span class="money" style="left:80%;animation-delay:1s">💵</span>
+<h1>REFER PLUS</h1>
+<h3>SEASON 01</h3>
 </div>
 
+<header>
+<b>REFER PLUS</b>
+<button onclick="menu()">☰ Menu</button>
+</header>
+
+<nav id="nav">
+<button onclick="show('home')">Home</button>
+<button onclick="show('learn')">Learn English</button>
+<button onclick="show('course')">My Course</button>
+<button onclick="show('refer')">Refer & Earn</button>
+<button onclick="show('earn')">My Earnings</button>
+<button onclick="show('withdraw')">Withdraw</button>
+<button onclick="show('board')">Leaderboard</button>
+<button onclick="show('support')">Customer Support</button>
+<button onclick="show('account')">My Account</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<div class="card hero">
+<h1>Learn English.<br>Build Confidence.</h1>
+<p>Your journey towards better communication.</p>
+<img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800" alt="Students">
+<h2 class="price">₹299</h2>
+<p>60 Days Course Access</p>
+<button onclick="show('learn')">Explore Course</button>
+</div>
 </section>
 
+<section id="learn">
+<div class="card hero">
+<div class="art">📚</div>
+<h1>English Academy</h1>
+<img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800" alt="Learning">
+<h3>English Grammar</h3>
+<h3>Daily Vocabulary</h3>
+<h3>Speaking Practice</h3>
+<h3>Communication Skills</h3>
+<h2 class="price">₹299</h2>
+<p>60 Days Access</p>
+<button onclick="show('account')">Get Started</button>
+<p><small>Course purchase coming soon.</small></p>
+</div>
+</section>
+
+<section id="course">
 <div class="card">
-
-<h2>Referral Program</h2>
-
-<div class="level">
-
-<span>Level 1</span><b>₹100</b>
-
+<h1>My Course</h1>
+<p>Learning Progress: 0%</p>
+<progress value="0" max="100"></progress>
+<h3>Sample Lesson</h3>
+<p>Hello! How are you?</p>
+<p>I am fine, thank you.</p>
+<p>Full course not activated.</p>
 </div>
+</section>
 
-<div class="level">
-
-<span>Level 2</span><b>₹50</b>
-
+<section id="refer">
+<div class="card hero">
+<div class="art">💸</div>
+<h1>Refer & Earn</h1>
+<p>Your Referral Code</p>
+<input value="Not Activated" readonly>
+<button onclick="show('board')">View Network</button>
+<p><small>Referral program preview. Full terms and eligibility pending.</small></p>
 </div>
+</section>
 
-<div class="level">
-
-<span>Level 3</span><b>₹25</b>
-
+<section id="earn">
+<div class="card hero">
+<div class="art">💰</div>
+<h1>My Earnings</h1>
+<p>Available Balance</p>
+<h2 class="price">₹0.00</h2>
+<p>Total Earnings: ₹0</p>
+<button onclick="show('withdraw')">Withdraw</button>
 </div>
+</section>
 
-<div class="level">
-
-<span>Level 4</span><b>₹15</b>
-
-</div>
-
-<p>Proposed withdrawal requirement:
-
-10 direct successful referrals.</p>
-
-<small>Preview only. Program not active.</small>
-
-</div>
-
+<section id="withdraw">
 <div class="card">
+<h1>Withdraw</h1>
+<h2>₹0.00</h2>
+<p>Proposed eligibility: 4 successful referrals</p>
+<p>Progress: 0/4</p>
+<progress value="0" max="4"></progress>
+<input placeholder="Withdrawal Amount" disabled>
+<input placeholder="UPI ID" disabled>
+<button disabled>Withdraw Unavailable</button>
+<p><small>Demo only. Withdrawal rules pending legal review.</small></p>
+</div>
+</section>
 
-<h2>Create Account</h2>
+<section id="board">
+<div class="card">
+<h1>Leaderboard</h1>
+<p>Your Referral Network</p>
+<h3>👤 You</h3>
+<p>No verified referrals yet.</p>
+</div>
+</section>
 
-<input type="text" placeholder="Full Name">
+<section id="support">
+<div class="card">
+<div class="art">🎧</div>
+<h1>Customer Support</h1>
+<h3>24/7 Support - Coming Soon</h3>
+<input placeholder="Your Name">
+<input placeholder="Email Address">
+<textarea placeholder="Describe your problem"></textarea>
+<button onclick="alert('Support system not connected')">Submit Request</button>
+</div>
+</section>
 
+<section id="account">
+<div class="card">
+<h1>My Account</h1>
+<input placeholder="Full Name">
 <input type="email" placeholder="Email Address">
-
 <input type="password" placeholder="Password">
-
-<input type="text" placeholder="Referral Code">
-
-<button onclick="alert('Registration coming soon')">
-
-Sign Up
-
-</button>
-
+<input placeholder="Referral Code (Optional)">
+<button onclick="alert('Registration coming soon')">Create Account</button>
 </div>
+</section>
+
+</main>
 
 <footer>
-
-© 2026 Refer Plus. All Rights Reserved.
-
-<p>Website Preview | No Guaranteed Earnings</p>
-
+REFER PLUS | SEASON 01
+<p>© 2026 All Rights Reserved</p>
+<p>Website Preview</p>
 </footer>
 
-</body>
+<script>
+function menu(){
+var n=document.getElementById('nav');
+n.style.display=n.style.display==='block'?'none':'block';
+}
+function show(id){
+document.querySelectorAll('section').forEach(function(s){
+s.classList.remove('active');
+});
+document.getElementById(id).classList.add('active');
+document.getElementById('nav').style.display='none';
+window.scrollTo(0,0);
+}
+</script>
 
+</body>
 </html>
