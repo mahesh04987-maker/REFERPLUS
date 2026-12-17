@@ -544,7 +544,52 @@ el("loginButton").disabled=false;
 el("resetButton").disabled=false;
 
 status("Firebase initialized. Registration test available.");
+// Temporary Firestore security test
+import {
+  getFirestore,
+  doc,
+  getDocFromServer,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+const testButton = document.createElement("button");
+testButton.textContent = "Test Database Security";
+document.body.appendChild(testButton);
+
+testButton.onclick = async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Please login first.");
+    return;
+  }
+
+  const db = getFirestore();
+  const ref = doc(db, "users", user.uid);
+
+  try {
+    const snap = await getDocFromServer(ref);
+
+    if (!snap.exists() || snap.data().status !== "test") {
+      alert("Test profile not found.");
+      return;
+    }
+  } catch (error) {
+    alert("Read test failed: " + error.code);
+    return;
+  }
+
+  try {
+    await updateDoc(ref, { status: "test" });
+    alert("SECURITY FAIL: Write allowed.");
+  } catch (error) {
+    if (error.code === "permission-denied") {
+      alert("PASS: Read allowed, write blocked.");
+    } else {
+      alert("Test inconclusive: " + error.code);
+    }
+  }
+};
 </script>
 
 </body>
