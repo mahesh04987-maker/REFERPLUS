@@ -552,16 +552,7 @@ import {
   updateDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    alert(
-      "User ID: " + user.uid +
-      "\nDocument exists: " + snap.exists() +
-      "\nisPaid: " + String(value) +
-      "\nType: " + typeof value
-    );
-  } catch (error) {
-    alert("Error: " + error.code);
-  }
-};
+    
 const courseCard = el("course").querySelector(".card");
 
 const courseTitle = document.createElement("h2");
