@@ -617,6 +617,22 @@ onAuthStateChanged(auth, () => {
 });
 
 loadCourse();
+  const paymentCard = document.createElement("div");
+paymentCard.className = "card";
+paymentCard.innerHTML = `
+  <h2>Course Payment</h2>
+  <p>Basic English Course</p>
+  <h2>₹299</h2>
+  <p>60 Days Access</p>
+  <img src="./IMG_7391.jpeg"
+       alt="UPI Payment QR"
+       style="width:100%;max-width:240px;
+       display:block;margin:20px auto;">
+  <p>Scan QR using any UPI app.</p>
+  <p>Course access will be activated
+     after payment verification.</p>
+`;
+el("course").appendChild(paymentCard);
 </script>
 
 </body>
