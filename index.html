@@ -1,22 +1,3 @@
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyAachwGBRLXJmsrM3IwOVE7kBa6JnpG4A0",
-    authDomain: "refer-plus-01.firebaseapp.com",
-    projectId: "refer-plus-01",
-    storageBucket: "refer-plus-01.firebasestorage.app",
-    messagingSenderId: "287592360999",
-    appId: "1:287592360999:web:4fbbacf8676713afa67202"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,9 +8,10 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px Arial;color:#173b59;background:#f1f8ff}
 header{background:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
-button{border:0;background:#398fd5;color:white;padding:14px;border-radius:12px;cursor:pointer;font-size:15px}
+button{border:0;background:#398fd5;color:white;padding:14px;border-radius:12px;cursor:pointer;font-size:15px;margin:4px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
 nav{display:none;background:white;padding:15px}
-nav button{display:block;width:100%;margin:5px 0;text-align:left;background:#e6f3ff;color:#173b59}
+nav button{display:block;width:100%;text-align:left;background:#e6f3ff;color:#173b59}
 main{max-width:850px;margin:auto;padding:20px}
 section{display:none}
 section.active{display:block;animation:fade .5s}
@@ -38,7 +20,7 @@ section.active{display:block;animation:fade .5s}
 img{width:100%;border-radius:16px}
 h1{font-size:36px}
 .price{font-size:42px;color:#398fd5}
-input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #c9deef;border-radius:10px}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #c9deef;border-radius:10px;font-size:16px}
 #intro{position:fixed;inset:0;background:linear-gradient(140deg,white,#85c7fa);z-index:100;display:grid;place-content:center;text-align:center;overflow:hidden;animation:hide .5s 3s forwards}
 #intro h1{font-size:48px;position:relative}
 .x{position:absolute;font-size:90vw;color:#398fd522;left:15%;top:10%}
@@ -50,6 +32,8 @@ input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #c9deef;bor
 @keyframes float{50%{transform:translateY(-10px)}}
 footer{text-align:center;padding:25px;color:#678}
 small{color:#567}
+.status{padding:12px;background:#e6f3ff;border-radius:10px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -89,6 +73,7 @@ small{color:#567}
 <h2 class="price">₹299</h2>
 <p>60 Days Course Access</p>
 <button onclick="show('learn')">Explore Course</button>
+<button onclick="show('account')">Register / Login</button>
 </div>
 </section>
 
@@ -179,12 +164,78 @@ small{color:#567}
 
 <section id="account">
 <div class="card">
+
 <h1>My Account</h1>
-<input placeholder="Full Name">
-<input type="email" placeholder="Email Address">
-<input type="password" placeholder="Password">
-<input placeholder="Referral Code (Optional)">
-<button onclick="alert('Registration coming soon')">Create Account</button>
+
+<div id="authForms">
+
+<button onclick="switchForm('register')">Register</button>
+<button onclick="switchForm('login')">Login</button>
+
+<div id="registerForm">
+
+<h2>Create Account</h2>
+
+<input id="fullName" placeholder="Full Name" autocomplete="name">
+
+<input id="username" placeholder="Choose Username" autocomplete="username">
+
+<input id="email" type="email" placeholder="Email Address" autocomplete="email">
+
+<input id="phone" type="tel" placeholder="Phone Number with Country Code">
+
+<input id="password" type="password" placeholder="Create Password (8+ characters)" autocomplete="new-password">
+
+<input id="referral" placeholder="Referral Code (Optional)">
+
+<div id="recaptcha-container"></div>
+
+<button id="sendButton" disabled>Send OTP</button>
+
+<div id="otpBox" hidden>
+<input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6 Digit OTP" autocomplete="one-time-code">
+<button id="verifyButton">Verify OTP & Register</button>
+</div>
+
+<p><small>Registration test version. Referral codes are not processed yet.</small></p>
+
+</div>
+
+<div id="loginForm" hidden>
+
+<h2>Welcome Back</h2>
+
+<input id="loginEmail" type="email" placeholder="Email Address" autocomplete="email">
+
+<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+
+<button id="loginButton" disabled>Login</button>
+
+<button id="resetButton" disabled>Forgot Password?</button>
+
+<p><small>Username login will be enabled after secure backend setup.</small></p>
+
+</div>
+
+</div>
+
+<div id="dashboard" hidden>
+
+<h2>Welcome, <span id="displayName"></span></h2>
+
+<p id="displayEmail"></p>
+<p id="displayPhone"></p>
+
+<p>Course Status: Not Activated</p>
+
+<button onclick="show('course')">My Course</button>
+
+<button id="logoutButton">Logout</button>
+
+</div>
+
+<p id="status" class="status" role="status">Connecting to Firebase...</p>
+
 </div>
 </section>
 
@@ -193,22 +244,307 @@ small{color:#567}
 <footer>
 REFER PLUS | SEASON 01
 <p>© 2026 All Rights Reserved</p>
-<p>Website Preview</p>
+<p>Website Preview — Registration Testing</p>
 </footer>
 
 <script>
+
 function menu(){
-var n=document.getElementById('nav');
+const n=document.getElementById('nav');
 n.style.display=n.style.display==='block'?'none':'block';
 }
+
 function show(id){
-document.querySelectorAll('section').forEach(function(s){
+document.querySelectorAll('section').forEach(s=>{
 s.classList.remove('active');
 });
 document.getElementById(id).classList.add('active');
 document.getElementById('nav').style.display='none';
 window.scrollTo(0,0);
 }
+
+function switchForm(mode){
+document.getElementById('registerForm').hidden=mode!=='register';
+document.getElementById('loginForm').hidden=mode!=='login';
+}
+
+</script>
+
+<script type="module">
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+getAuth,
+RecaptchaVerifier,
+signInWithPhoneNumber,
+EmailAuthProvider,
+linkWithCredential,
+signInWithEmailAndPassword,
+sendPasswordResetEmail,
+sendEmailVerification,
+updateProfile,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAachwGBRLXJmsrM3IwOVE7kBa6JnpG4A0",
+authDomain:"refer-plus-01.firebaseapp.com",
+projectId:"refer-plus-01",
+storageBucket:"refer-plus-01.firebasestorage.app",
+messagingSenderId:"287592360999",
+appId:"1:287592360999:web:4fbbacf8676713afa67202"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value.trim();
+
+let confirmationResult=null;
+let verifier=null;
+let pendingRegistration=null;
+let registrationBusy=false;
+
+function status(message){
+el("status").textContent=message;
+}
+
+function errorMessage(error){
+status(error.message || "Something went wrong.");
+}
+
+function renderUser(user){
+const complete=Boolean(
+user && user.phoneNumber && user.email &&
+user.providerData.some(p=>p.providerId==="password")
+);
+
+el("authForms").hidden=complete;
+el("dashboard").hidden=!complete;
+
+if(complete){
+el("displayName").textContent=user.displayName || "Member";
+el("displayEmail").textContent=user.email;
+el("displayPhone").textContent=user.phoneNumber;
+}
+}
+
+function clearVerifier(){
+if(verifier){
+verifier.clear();
+verifier=null;
+}
+el("recaptcha-container").replaceChildren();
+}
+
+el("sendButton").onclick=async()=>{
+
+const name=val("fullName");
+const username=val("username");
+const email=val("email");
+const password=el("password").value;
+const phone=val("phone").replace(/\s+/g,"");
+
+if(!name || !/^[a-zA-Z0-9_]{3,24}$/.test(username)){
+return status("Enter your name and a username of 3–24 letters, numbers or underscores.");
+}
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+return status("Enter a valid email address.");
+}
+
+if(password.length<8){
+return status("Password must contain at least 8 characters.");
+}
+
+if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+return status("Enter phone number with country code, such as +91.");
+}
+
+el("sendButton").disabled=true;
+pendingRegistration={name,username,email,password};
+
+try{
+
+clearVerifier();
+
+verifier=new RecaptchaVerifier(
+auth,
+"recaptcha-container",
+{size:"normal"}
+);
+
+confirmationResult=await signInWithPhoneNumber(
+auth,
+phone,
+verifier
+);
+
+el("otpBox").hidden=false;
+status("OTP requested. Enter your verification code.");
+
+}catch(error){
+
+confirmationResult=null;
+pendingRegistration=null;
+clearVerifier();
+errorMessage(error);
+
+}finally{
+el("sendButton").disabled=false;
+}
+
+};
+
+el("verifyButton").onclick=async()=>{
+
+const code=val("otp");
+
+if(!confirmationResult || !pendingRegistration){
+return status("Please request OTP first.");
+}
+
+if(!/^\d{6}$/.test(code)){
+return status("Enter the six-digit verification code.");
+}
+
+el("verifyButton").disabled=true;
+registrationBusy=true;
+
+try{
+
+const result=await confirmationResult.confirm(code);
+
+if(result.user.providerData.some(p=>p.providerId==="password")){
+await signOut(auth);
+confirmationResult=null;
+pendingRegistration=null;
+el("otpBox").hidden=true;
+switchForm("login");
+return status("This phone already has an account. Please log in.");
+}
+
+const credential=EmailAuthProvider.credential(
+pendingRegistration.email,
+pendingRegistration.password
+);
+
+await linkWithCredential(result.user,credential);
+
+await updateProfile(result.user,{
+displayName:pendingRegistration.username
+});
+
+pendingRegistration=null;
+confirmationResult=null;
+
+el("password").value="";
+el("otp").value="";
+el("otpBox").hidden=true;
+
+renderUser(result.user);
+
+try{
+await sendEmailVerification(result.user);
+status("Account created. Please verify your email.");
+}catch{
+status("Account created. Email verification message could not be sent.");
+}
+
+}catch(error){
+
+if(auth.currentUser){
+await signOut(auth).catch(()=>{});
+confirmationResult=null;
+pendingRegistration=null;
+el("otpBox").hidden=true;
+}
+
+errorMessage(error);
+
+}finally{
+
+registrationBusy=false;
+el("verifyButton").disabled=false;
+
+}
+
+};
+
+el("loginButton").onclick=async()=>{
+
+el("loginButton").disabled=true;
+
+try{
+
+const result=await signInWithEmailAndPassword(
+auth,
+val("loginEmail"),
+el("loginPassword").value
+);
+
+if(!result.user.phoneNumber){
+await signOut(auth);
+return status("Phone verification is required.");
+}
+
+el("loginPassword").value="";
+renderUser(result.user);
+status("Login successful.");
+
+}catch(error){
+errorMessage(error);
+}finally{
+el("loginButton").disabled=false;
+}
+
+};
+
+el("resetButton").onclick=async()=>{
+
+try{
+
+await sendPasswordResetEmail(auth,val("loginEmail"));
+
+status("If an account exists, password reset instructions will be sent.");
+
+}catch(error){
+errorMessage(error);
+}
+
+};
+
+el("logoutButton").onclick=async()=>{
+
+try{
+
+await signOut(auth);
+switchForm("login");
+status("Logged out successfully.");
+
+}catch(error){
+errorMessage(error);
+}
+
+};
+
+onAuthStateChanged(auth,user=>{
+
+if(!registrationBusy){
+renderUser(user);
+}
+
+});
+
+el("sendButton").disabled=false;
+el("loginButton").disabled=false;
+el("resetButton").disabled=false;
+
+status("Firebase initialized. Registration test available.");
+
 </script>
 
 </body>
