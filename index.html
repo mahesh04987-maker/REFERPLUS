@@ -674,7 +674,70 @@ diagnosticButton.onclick = async () => {
     alert("Error: " + error.code);
   }
 };
+const courseCard = el("course").querySelector(".card");
 
+const courseTitle = document.createElement("h2");
+courseTitle.textContent = "Loading course...";
+courseCard.appendChild(courseTitle);
+
+const lessonButton = document.createElement("button");
+lessonButton.textContent = "Open Lesson 1";
+courseCard.appendChild(lessonButton);
+
+const lessonResult = document.createElement("p");
+courseCard.appendChild(lessonResult);
+
+async function loadCourse() {
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "courses", "english-basic")
+    );
+    courseTitle.textContent = snap.exists()
+      ? snap.data().title
+      : "Course unavailable";
+  } catch {
+    courseTitle.textContent = "Unable to load course";
+  }
+}
+
+lessonButton.onclick = async () => {
+  lessonResult.textContent = "";
+  await auth.authStateReady();
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    lessonResult.textContent = "Please login first.";
+    return;
+  }
+
+  lessonButton.disabled = true;
+
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "courses", "english-basic", "lessons", "lesson-01")
+    );
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    lessonResult.textContent = snap.exists()
+      ? snap.data().title
+      : "Lesson unavailable.";
+  } catch (error) {
+    lessonResult.textContent =
+      error.code === "permission-denied"
+      ? "Course subscription required."
+      : "Unable to load lesson.";
+  } finally {
+    lessonButton.disabled = false;
+  }
+};
+
+onAuthStateChanged(auth, () => {
+  lessonResult.textContent = "";
+});
+
+loadCourse();
 </script>
 
 </body>
