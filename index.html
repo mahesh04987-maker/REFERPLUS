@@ -644,6 +644,37 @@ paidTestButton.onclick = async () => {
   }
 };
 
+const diagnosticButton = document.createElement("button");
+diagnosticButton.textContent = "Check Paid Status";
+document.body.appendChild(diagnosticButton);
+
+diagnosticButton.onclick = async () => {
+  try {
+    await auth.authStateReady();
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("Not logged in");
+      return;
+    }
+
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "users", user.uid)
+    );
+
+    const value = snap.data()?.isPaid;
+
+    alert(
+      "User ID: " + user.uid +
+      "\nDocument exists: " + snap.exists() +
+      "\nisPaid: " + String(value) +
+      "\nType: " + typeof value
+    );
+  } catch (error) {
+    alert("Error: " + error.code);
+  }
+};
+
 </script>
 
 </body>
