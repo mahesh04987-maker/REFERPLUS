@@ -616,6 +616,34 @@ guestTestButton.onclick = async () => {
     }
   }
 };
+  
+const paidTestButton = document.createElement("button");
+paidTestButton.textContent = "Test Paid Lesson";
+document.body.appendChild(paidTestButton);
+
+paidTestButton.onclick = async () => {
+  await auth.authStateReady();
+
+  const db = getFirestore();
+  const ref = doc(db, "courses", "english-basic", "lessons", "lesson-01");
+
+  try {
+    const snap = await getDocFromServer(ref);
+
+    if (snap.exists()) {
+      alert("Lesson access allowed: " + snap.data().title);
+    } else {
+      alert("Test lesson not found.");
+    }
+  } catch (error) {
+    if (error.code === "permission-denied") {
+      alert("Lesson access blocked.");
+    } else {
+      alert("Test inconclusive: " + error.code);
+    }
+  }
+};
+
 </script>
 
 </body>
