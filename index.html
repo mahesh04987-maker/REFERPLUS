@@ -1235,6 +1235,84 @@ networkBtn.onclick = async () => {
     console.error(error);
   }
 };
+  const directNetworkHandler = networkBtn.onclick;
+
+networkBtn.onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return directNetworkHandler();
+
+  const request = ++networkRequest;
+  networkResult.textContent = "Loading network...";
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+    const db = getFirestore(app);
+
+    const admin = await fs.getDocFromServer(
+      fs.doc(db, "admins", user.uid)
+    );
+
+    if (request !== networkRequest ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    if (admin.data()?.active !== true) {
+      return directNetworkHandler();
+    }
+
+    let parents = [user.uid];
+    const visited = new Set(parents);
+    const lines = [];
+
+    for (let level = 1; level <= 5; level++) {
+      const next = [];
+      let verified = 0;
+
+      for (const uid of parents) {
+        const snap = await fs.getDocsFromServer(
+          fs.query(
+            fs.collection(db, "referrals"),
+            fs.where("referrerId", "==", uid)
+          )
+        );
+
+        for (const item of snap.docs) {
+          if (visited.has(item.id)) continue;
+          visited.add(item.id);
+          next.push(item.id);
+
+          if (item.data().verified === true) {
+            verified++;
+          }
+        }
+      }
+
+      lines.push(
+        `Level ${level}: ${next.length} Total | ${verified} Verified`
+      );
+
+      parents = next;
+    }
+
+    if (request !== networkRequest ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    networkResult.style.whiteSpace = "pre-line";
+    networkResult.textContent = lines.join("\n");
+
+  } catch (error) {
+    if (request !== networkRequest ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    if (error.code === "permission-denied") {
+      return directNetworkHandler();
+    }
+
+    networkResult.textContent = "Unable to load network.";
+    console.error(error);
+  }
+};
 </script>
 
 </body>
