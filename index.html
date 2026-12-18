@@ -1178,6 +1178,55 @@ refShareBtn.onclick = async () => {
     }
   }
 };
+  const networkBtn = refCard.querySelector(
+  'button[onclick="show(\'board\')"]'
+);
+
+const networkResult = document.createElement("p");
+networkBtn.after(networkResult);
+networkBtn.removeAttribute("onclick");
+
+let networkRequest = 0;
+
+onAuthStateChanged(auth, () => {
+  networkRequest++;
+  networkResult.textContent = "";
+});
+
+networkBtn.onclick = async () => {
+  const user = auth.currentUser;
+  const request = ++networkRequest;
+
+  if (!user) {
+    networkResult.textContent = "Please login first.";
+    return;
+  }
+
+  networkResult.textContent = "Loading network...";
+
+  try {
+    const { collection, query, where, getDocsFromServer } =
+      await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js");
+
+    const q = query(
+      collection(getFirestore(app), "referrals"),
+      where("referrerId", "==", user.uid)
+    );
+
+    const snapshot = await getDocsFromServer(q);
+
+    if (request !== networkRequest ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    networkResult.textContent =
+      "Total Direct Referrals: " + snapshot.size;
+
+  } catch (error) {
+    if (request !== networkRequest) return;
+    networkResult.textContent = "Unable to load network.";
+    console.error(error);
+  }
+};
 </script>
 
 </body>
