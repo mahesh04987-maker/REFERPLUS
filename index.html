@@ -1365,6 +1365,52 @@ policyPage.innerHTML = `
 `;
 
 document.querySelector("main").appendChild(policyPage);
+// Wallet Balance System
+const walletBalance = el("earn").querySelector(".price");
+let walletRequest = 0;
+
+async function loadWallet(user) {
+  const request = ++walletRequest;
+  walletBalance.textContent = "Please login";
+
+  if (!user) return;
+
+  walletBalance.textContent = "Loading...";
+
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "Wallets", user.uid)
+    );
+
+    if (request !== walletRequest ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    const balance = snap.exists()
+      ? snap.data().balance
+      : 0;
+
+    if (typeof balance !== "number" ||
+        !Number.isFinite(balance)) {
+      throw new Error("Invalid balance");
+    }
+
+    walletBalance.textContent =
+      "₹" + balance.toFixed(2);
+
+  } catch (error) {
+    if (request !== walletRequest) return;
+    walletBalance.textContent = "Unable to load balance";
+    console.error(error);
+  }
+}
+
+onAuthStateChanged(auth, loadWallet);
+
+document.querySelector(
+  'nav button[onclick="show(\'earn\')"]'
+).addEventListener("click", () => {
+  loadWallet(auth.currentUser);
+});
 </script>
 
 </body>
