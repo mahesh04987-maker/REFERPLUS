@@ -685,6 +685,64 @@ onAuthStateChanged(auth, () => {
   paymentPage.style.display = "none";
   el("paymentUTR").value = "";
 });
+  import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const submitBtn = el("submitPayment");
+const utrInput = el("paymentUTR");
+
+const paymentMessage = document.createElement("p");
+submitBtn.nextElementSibling.replaceWith(paymentMessage);
+
+submitBtn.disabled = false;
+utrInput.inputMode = "numeric";
+utrInput.maxLength = 12;
+
+submitBtn.onclick = async () => {
+  const user = auth.currentUser;
+  const utr = utrInput.value.trim();
+
+  if (!user) {
+    paymentMessage.textContent = "Please login first.";
+    return;
+  }
+
+  if (!/^[0-9]{12}$/.test(utr)) {
+    paymentMessage.textContent =
+      "Enter a valid 12-digit UTR number.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  paymentMessage.textContent = "Submitting payment request...";
+
+  try {
+    await addDoc(
+      collection(getFirestore(app), "payments"),
+      {
+        userId: user.uid,
+        utr: utr,
+        amount: 299,
+        status: "pending",
+        createdAt: serverTimestamp()
+      }
+    );
+
+    paymentMessage.textContent =
+      "Payment submitted. Awaiting verification.";
+
+    utrInput.value = "";
+
+  } catch (error) {
+    paymentMessage.textContent =
+      "Submission failed. Please try again.";
+  } finally {
+    submitBtn.disabled = false;
+  }
+};
 </script>
 
 </body>
