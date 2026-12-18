@@ -967,6 +967,85 @@ card.append(details, approveBtn, rejectBtn, result);
     }
   }
 };
+  // Referral Code and Share Link
+const refCard = el("refer").querySelector(".card");
+const refCodeInput = refCard.querySelector("input");
+
+const refLinkInput = document.createElement("input");
+refLinkInput.readOnly = true;
+refLinkInput.placeholder = "Your Referral Link";
+
+const refCopyBtn = document.createElement("button");
+refCopyBtn.textContent = "Copy Referral Link";
+
+const refShareBtn = document.createElement("button");
+refShareBtn.textContent = "Share Referral Link";
+
+refCodeInput.after(
+  refLinkInput,
+  refCopyBtn,
+  refShareBtn
+);
+
+onAuthStateChanged(auth, (user) => {
+  const ready = Boolean(
+    user && user.phoneNumber && user.email &&
+    user.providerData.some(p => p.providerId === "password")
+  );
+
+  refCopyBtn.disabled = !ready;
+  refShareBtn.disabled = !ready;
+
+  if (!ready) {
+    refCodeInput.value = "Login to activate";
+    refLinkInput.value = "";
+    return;
+  }
+
+  const code = "RP-" + user.uid;
+  const link = new URL(window.location.href);
+
+  link.search = "";
+  link.hash = "";
+  link.searchParams.set("ref", code);
+
+  refCodeInput.value = code;
+  refLinkInput.value = link.toString();
+});
+
+refCopyBtn.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(
+      refLinkInput.value
+    );
+    alert("Referral link copied!");
+  } catch {
+    refLinkInput.select();
+    alert("Please copy the selected link.");
+  }
+};
+
+refShareBtn.onclick = async () => {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Refer Plus",
+        text: "Join Refer Plus English Academy",
+        url: refLinkInput.value
+      });
+    } catch {}
+  } else {
+    refCopyBtn.click();
+  }
+};
+
+const incomingRef = new URLSearchParams(
+  window.location.search
+).get("ref");
+
+if (incomingRef) {
+  el("referral").value = incomingRef;
+}
 </script>
 
 </body>
