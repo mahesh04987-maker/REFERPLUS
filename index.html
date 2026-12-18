@@ -1138,6 +1138,46 @@ document.querySelector(
 ).addEventListener("click", () => {
   checkReferralAccess(auth.currentUser);
 });
+  // Change Copy Link to Copy Code
+refCopyBtn.textContent = "Copy Referral Code";
+
+refCopyBtn.onclick = async () => {
+  if (refCopyBtn.disabled) return;
+
+  try {
+    await navigator.clipboard.writeText(
+      refCodeInput.value
+    );
+    alert("Referral code copied!");
+  } catch {
+    refCodeInput.focus();
+    refCodeInput.select();
+    alert("Please copy the selected code.");
+  }
+};
+
+refShareBtn.onclick = async () => {
+  if (refShareBtn.disabled) return;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "Refer Plus",
+        url: refLinkInput.value
+      });
+    } else {
+      await navigator.clipboard.writeText(
+        refLinkInput.value
+      );
+      alert("Referral link copied!");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      refLinkInput.focus();
+      refLinkInput.select();
+    }
+  }
+};
 </script>
 
 </body>
