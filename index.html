@@ -720,16 +720,18 @@ submitBtn.onclick = async () => {
   paymentMessage.textContent = "Submitting payment request...";
 
   try {
-    await addDoc(
-      collection(getFirestore(app), "payments"),
-      {
-        userId: user.uid,
-        utr: utr,
-        amount: 299,
-        status: "pending",
-        createdAt: serverTimestamp()
-      }
-    );
+    await (await import(
+  "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+)).setDoc(
+  doc(getFirestore(app), "payments", user.uid + "_" + utr),
+  {
+    userId: user.uid,
+    utr: utr,
+    amount: 299,
+    status: "pending",
+    createdAt: serverTimestamp()
+  }
+);
 
     paymentMessage.textContent =
       "Payment submitted. Awaiting verification.";
