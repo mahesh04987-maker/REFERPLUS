@@ -918,7 +918,45 @@ loadPaymentsBtn.onclick = async () => {
         }
       };
 
-      card.append(details, approveBtn, result);
+      const rejectBtn = document.createElement("button");
+rejectBtn.textContent = "Reject Payment";
+rejectBtn.style.background = "#dc3545";
+
+rejectBtn.onclick = async () => {
+  if (auth.currentUser?.uid !== user.uid) return;
+
+  if (!confirm("Reject payment for UTR " + data.utr + "?")) return;
+
+  rejectBtn.disabled = true;
+  approveBtn.disabled = true;
+
+  try {
+    await fs.runTransaction(db, async (tx) => {
+      const current = await tx.get(payment.ref);
+
+      if (!current.exists() ||
+          current.data().status !== "pending") {
+        throw new Error("Payment already processed.");
+      }
+
+      tx.update(payment.ref, {
+        status: "rejected",
+        rejectedAt: fs.serverTimestamp(),
+        rejectedBy: user.uid
+      });
+    });
+
+    result.textContent = "Payment rejected.";
+    rejectBtn.textContent = "Rejected";
+
+  } catch (error) {
+    result.textContent = "Rejection failed: " + error.message;
+    rejectBtn.disabled = false;
+    approveBtn.disabled = false;
+  }
+};
+
+card.append(details, approveBtn, rejectBtn, result);
       adminResults.appendChild(card);
     });
 
