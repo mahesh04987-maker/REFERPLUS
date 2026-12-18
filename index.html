@@ -437,7 +437,40 @@ await linkWithCredential(result.user,credential);
 await updateProfile(result.user,{
 displayName:pendingRegistration.username
 });
+// Save referral after registration
+const enteredRef = el("referral").value.trim();
 
+if (enteredRef) {
+  try {
+    if (!/^RP-[A-Za-z0-9_-]{1,128}$/.test(enteredRef)) {
+      throw new Error("Invalid referral code");
+    }
+
+    const referrerId = enteredRef.slice(3);
+
+    if (referrerId === result.user.uid) {
+      throw new Error("Self referral not allowed");
+    }
+
+    const { setDoc: saveReferralDoc } = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    await saveReferralDoc(
+      doc(getFirestore(app), "referrals", result.user.uid),
+      {
+        referrerId: referrerId,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    alert("Referral registered successfully.");
+
+  } catch (error) {
+    console.error("Referral error:", error);
+    alert("Account created, but referral could not be saved.");
+  }
+}
 pendingRegistration=null;
 confirmationResult=null;
 
