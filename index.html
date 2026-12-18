@@ -797,7 +797,18 @@ adminPanel.append(
 );
 
 el("course").appendChild(adminPanel);
+// Admin Referral Panel
+const adminReferralBox = document.createElement("div");
+adminReferralBox.className = "card";
 
+adminReferralBox.innerHTML = `
+  <h2>Admin Referral Panel</h2>
+  <p>Verified Referral Records</p>
+  <input id="referralUserUid" placeholder="Enter User UID">
+  <p>Referral lookup not connected yet.</p>
+`;
+
+adminPanel.appendChild(adminReferralBox);
 let adminSession = 0;
 
 onAuthStateChanged(auth, async (user) => {
