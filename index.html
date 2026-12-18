@@ -1319,6 +1319,52 @@ networkBtn.onclick = async () => {
     <h2>🚀 Coming Soon</h2>
   </div>
 `;
+  // Withdrawal Policy Page
+const policyBtn = document.createElement("button");
+policyBtn.textContent = "Withdrawal Policy";
+policyBtn.onclick = () => show("withdrawPolicy");
+
+document.querySelector(
+  'nav button[onclick="show(\'withdraw\')"]'
+).after(policyBtn);
+
+const policyPage = document.createElement("section");
+policyPage.id = "withdrawPolicy";
+
+policyPage.innerHTML = `
+<div class="card">
+  <h1>Withdrawal Policy</h1>
+
+  <p><b>Proposed Policy — Coming Soon</b></p>
+
+  <h3>Minimum Withdrawal</h3>
+  <p>₹399</p>
+
+  <h3>First Withdrawal</h3>
+  <p>Minimum 4 verified direct referrals
+  and ₹399 available balance.</p>
+
+  <h3>Subsequent Withdrawals</h3>
+  <p>Minimum available balance of ₹399.</p>
+
+  <h3>Processing Time</h3>
+  <p>Proposed: Within 3 days.</p>
+
+  <h3>Proposed Commission Structure</h3>
+  <p>Level 1 — ₹100</p>
+  <p>Level 2 — ₹50</p>
+  <p>Level 3 — ₹25</p>
+  <p>Level 4 — ₹15</p>
+  <p>Level 5 — ₹10</p>
+
+  <small>
+    Subject to legal review and final approval.
+    Earnings and withdrawals are not yet available.
+  </small>
+</div>
+`;
+
+document.querySelector("main").appendChild(policyPage);
 </script>
 
 </body>
