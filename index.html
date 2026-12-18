@@ -1411,30 +1411,7 @@ document.querySelector(
 ).addEventListener("click", () => {
   loadWallet(auth.currentUser);
 });
-  // Referral Commission Display
-const commissionCard = document.createElement("div");
 
-commissionCard.className = "card";
-
-commissionCard.innerHTML = `
-  <h2>Referral Commission</h2>
-  <p>Proposed Commission Structure</p>
-  <hr>
-  <p>Level 1 — ₹100</p>
-  <p>Level 2 — ₹50</p>
-  <p>Level 3 — ₹25</p>
-  <p>Level 4 — ₹15</p>
-  <p>Level 5 — ₹10</p>
-  <hr>
-  <h3>Total Proposed Commission: ₹200</h3>
-  <small>
-    Subject to legal review and approval.
-    Automatic commissions are not active.
-  </small>
-`;
-
-document.getElementById("earn")
-  .appendChild(commissionCard);
 </script>
 
 </body>
