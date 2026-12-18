@@ -1046,6 +1046,65 @@ const incomingRef = new URLSearchParams(
 if (incomingRef) {
   el("referral").value = incomingRef;
 }
+  // Referral activation after course approval
+let referralCheck = 0;
+
+async function checkReferralAccess(user) {
+  const check = ++referralCheck;
+
+  refCodeInput.value = "Course purchase required";
+  refLinkInput.value = "";
+  refCopyBtn.disabled = true;
+  refShareBtn.disabled = true;
+
+  if (!user || !user.phoneNumber || !user.email) {
+    refCodeInput.value = "Login to activate";
+    return;
+  }
+
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "users", user.uid)
+    );
+
+    if (check !== referralCheck ||
+        auth.currentUser?.uid !== user.uid) return;
+
+    const data = snap.data();
+
+    if (!snap.exists() ||
+        data.isPaid !== true ||
+        !data.expiresAt ||
+        data.expiresAt.toMillis() <= Date.now()) {
+      return;
+    }
+
+    const code = "RP-" + user.uid;
+    const link = new URL(window.location.href);
+
+    link.search = "";
+    link.hash = "";
+    link.searchParams.set("ref", code);
+
+    refCodeInput.value = code;
+    refLinkInput.value = link.toString();
+    refCopyBtn.disabled = false;
+    refShareBtn.disabled = false;
+
+  } catch (error) {
+    if (check === referralCheck) {
+      refCodeInput.value = "Unable to verify access";
+    }
+  }
+}
+
+onAuthStateChanged(auth, checkReferralAccess);
+
+document.querySelector(
+  'button[onclick="show(\'refer\')"]'
+).addEventListener("click", () => {
+  checkReferralAccess(auth.currentUser);
+});
 </script>
 
 </body>
