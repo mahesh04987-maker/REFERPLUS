@@ -1422,7 +1422,79 @@ document.querySelector(
 ).addEventListener("click", () => {
   loadWallet(auth.currentUser);
 });
+// Admin Verified Referral Lookup
+const referralLookupBtn = document.createElement("button");
+referralLookupBtn.textContent = "Check Verified Referrals";
 
+const referralOutput = adminReferralBox.querySelector("p:last-child");
+referralOutput.textContent = "";
+
+adminReferralBox.appendChild(referralLookupBtn);
+
+let referralLookupRequest = 0;
+
+onAuthStateChanged(auth, () => {
+  referralLookupRequest++;
+  referralOutput.textContent = "";
+  el("referralUserUid").value = "";
+});
+
+referralLookupBtn.onclick = async () => {
+  const user = auth.currentUser;
+  const request = ++referralLookupRequest;
+  const uid = el("referralUserUid").value.trim();
+
+  if (!user || !uid) {
+    referralOutput.textContent = "Enter User UID";
+    return;
+  }
+
+  const current = () =>
+    request === referralLookupRequest &&
+    auth.currentUser?.uid === user.uid;
+
+  referralOutput.textContent = "Loading...";
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    const database = getFirestore(app);
+
+    const admin = await fs.getDocFromServer(
+      fs.doc(database, "admins", user.uid)
+    );
+
+    if (!current()) return;
+
+    if (!admin.exists() || admin.data().active !== true) {
+      referralOutput.textContent = "Access denied";
+      return;
+    }
+
+    const records = await fs.getDocsFromServer(
+      fs.query(
+        fs.collection(database, "referrals"),
+        fs.where("referrerId", "==", uid)
+      )
+    );
+
+    if (!current()) return;
+
+    const verified = records.docs.filter(
+      record => record.data().verified === true
+    ).length;
+
+    referralOutput.textContent =
+      "Verified Direct Referrals: " + verified;
+
+  } catch (error) {
+    if (!current()) return;
+    referralOutput.textContent = "Unable to load referrals";
+    console.error(error);
+  }
+};
 </script>
 
 </body>
