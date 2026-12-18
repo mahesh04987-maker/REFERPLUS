@@ -745,6 +745,47 @@ submitBtn.onclick = async () => {
     submitBtn.disabled = false;
   }
 };
+  const adminTestButton = document.createElement("button");
+adminTestButton.textContent = "Test Admin Access";
+document.body.appendChild(adminTestButton);
+
+adminTestButton.onclick = async () => {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Please login first.");
+    return;
+  }
+
+  try {
+    const db = getFirestore(app);
+    const adminSnap = await getDocFromServer(
+      doc(db, "admins", user.uid)
+    );
+
+    if (!adminSnap.exists() ||
+        adminSnap.data().active !== true) {
+      alert("Admin access denied.");
+      return;
+    }
+
+    const { getDocsFromServer, collection } =
+      await import(
+        "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+      );
+
+    const payments = await getDocsFromServer(
+      collection(db, "payments")
+    );
+
+    alert("Admin access successful. Payments: " +
+      payments.size);
+
+  } catch (error) {
+    alert("Admin test failed: " + error.code);
+  }
+};
 </script>
 
 </body>
