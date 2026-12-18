@@ -745,45 +745,188 @@ submitBtn.onclick = async () => {
     submitBtn.disabled = false;
   }
 };
-  const adminTestButton = document.createElement("button");
-adminTestButton.textContent = "Test Admin Access";
-document.body.appendChild(adminTestButton);
+  const adminPanel = document.createElement("div");
+adminPanel.className = "card";
+adminPanel.style.display = "none";
 
-adminTestButton.onclick = async () => {
-  await auth.authStateReady();
-  const user = auth.currentUser;
+const adminTitle = document.createElement("h2");
+adminTitle.textContent = "Admin Payment Panel";
 
-  if (!user) {
-    alert("Please login first.");
-    return;
-  }
+const loadPaymentsBtn = document.createElement("button");
+loadPaymentsBtn.textContent = "Load Pending Payments";
+
+const adminResults = document.createElement("div");
+
+adminPanel.append(
+  adminTitle,
+  loadPaymentsBtn,
+  adminResults
+);
+
+el("course").appendChild(adminPanel);
+
+let adminSession = 0;
+
+onAuthStateChanged(auth, async (user) => {
+  const session = ++adminSession;
+  adminPanel.style.display = "none";
+  adminResults.replaceChildren();
+
+  if (!user) return;
 
   try {
-    const db = getFirestore(app);
-    const adminSnap = await getDocFromServer(
-      doc(db, "admins", user.uid)
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "admins", user.uid)
     );
 
-    if (!adminSnap.exists() ||
-        adminSnap.data().active !== true) {
-      alert("Admin access denied.");
+    if (session !== adminSession) return;
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    if (snap.exists() && snap.data().active === true) {
+      adminPanel.style.display = "block";
+    }
+  } catch {
+    adminPanel.style.display = "none";
+  }
+});
+
+loadPaymentsBtn.onclick = async () => {
+  const user = auth.currentUser;
+  const session = adminSession;
+
+  if (!user) return;
+
+  adminResults.textContent = "Loading payments...";
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    const db = getFirestore(app);
+
+    const payments = await fs.getDocsFromServer(
+      fs.query(
+        fs.collection(db, "payments"),
+        fs.where("status", "==", "pending")
+      )
+    );
+
+    if (session !== adminSession) return;
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    adminResults.replaceChildren();
+
+    if (payments.empty) {
+      adminResults.textContent = "No pending payments.";
       return;
     }
 
-    const { getDocsFromServer, collection } =
-      await import(
-        "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
-      );
+    payments.forEach((payment) => {
+      const data = payment.data();
 
-    const payments = await getDocsFromServer(
-      collection(db, "payments")
-    );
+      const card = document.createElement("div");
+      card.className = "card";
 
-    alert("Admin access successful. Payments: " +
-      payments.size);
+      const details = document.createElement("p");
+      details.textContent =
+        "UTR: " + data.utr +
+        " | Amount: ₹" + data.amount +
+        " | User: " + data.userId;
+
+      const approveBtn = document.createElement("button");
+      approveBtn.textContent = "Approve Payment";
+
+      const result = document.createElement("p");
+
+      approveBtn.onclick = async () => {
+        if (auth.currentUser?.uid !== user.uid) return;
+
+        if (!confirm(
+          "Have you verified ₹299 in your bank account for UTR " +
+          data.utr + "?"
+        )) return;
+
+        approveBtn.disabled = true;
+        result.textContent = "Processing approval...";
+
+        try {
+          await fs.runTransaction(db, async (tx) => {
+            if (auth.currentUser?.uid !== user.uid) {
+              throw new Error("Session changed.");
+            }
+
+            const current = await tx.get(payment.ref);
+
+            if (!current.exists() ||
+                current.data().status !== "pending") {
+              throw new Error("Payment already processed.");
+            }
+
+            const p = current.data();
+
+            if (p.amount !== 299) {
+              throw new Error("Invalid amount.");
+            }
+
+            const utrRef = fs.doc(
+              db, "verifiedUTRs", p.utr
+            );
+
+            const used = await tx.get(utrRef);
+
+            if (used.exists()) {
+              throw new Error("UTR already approved.");
+            }
+
+            const expiry = fs.Timestamp.fromMillis(
+              Date.now() + 60 * 24 * 60 * 60 * 1000
+            );
+
+            tx.update(payment.ref, {
+              status: "approved",
+              approvedAt: fs.serverTimestamp(),
+              approvedBy: user.uid
+            });
+
+            tx.set(utrRef, {
+              paymentId: payment.id,
+              verifiedAt: fs.serverTimestamp()
+            });
+
+            tx.set(
+              fs.doc(db, "users", p.userId),
+              {
+                isPaid: true,
+                expiresAt: expiry,
+                lastPaymentId: payment.id
+              },
+              { merge: true }
+            );
+          });
+
+          result.textContent =
+            "Payment approved. 60 days access activated.";
+
+          approveBtn.textContent = "Approved";
+
+        } catch (error) {
+          result.textContent =
+            "Approval failed: " + error.message;
+
+          approveBtn.disabled = false;
+        }
+      };
+
+      card.append(details, approveBtn, result);
+      adminResults.appendChild(card);
+    });
 
   } catch (error) {
-    alert("Admin test failed: " + error.code);
+    if (session === adminSession) {
+      adminResults.textContent =
+        "Unable to load payments: " + error.message;
+    }
   }
 };
 </script>
