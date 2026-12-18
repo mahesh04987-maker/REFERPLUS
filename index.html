@@ -1488,7 +1488,7 @@ referralLookupBtn.onclick = async () => {
 
     referralOutput.textContent =
       "Verified Direct Referrals: " + verified;
-
+referralOutput.textContent += " | Estimated Commission: ₹" + (verified * 100);
   } catch (error) {
     if (!current()) return;
     referralOutput.textContent = "Unable to load referrals";
