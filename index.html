@@ -972,7 +972,8 @@ if (
   tx.set(commissionWalletRef, {
     balance: (commissionWalletSnap.exists()
       ? Number(commissionWalletSnap.data().balance ?? 0)
-      : 0) + 100
+      : 0) + 100,
+verifiedDirectCount: fs.increment(1)
   }, { merge: true });
   for (const item of extraCommissions) {
   tx.set(item.ref, {
@@ -1635,7 +1636,10 @@ withdrawBtn.onclick = async () => {
           wallet.data().balance < amount) {
         throw new Error("Insufficient wallet balance.");
       }
-
+if (!Number.isInteger(wallet.data().verifiedDirectCount) ||
+    wallet.data().verifiedDirectCount < 4) {
+  throw new Error("Minimum 4 verified direct referrals required.");
+}
       tx.set(requestRef, {
         userId: user.uid,
         amount: amount,
@@ -1643,6 +1647,9 @@ withdrawBtn.onclick = async () => {
         status: "pending",
         createdAt: serverTimestamp()
       });
+      tx.update(walletRef, {
+  balance: wallet.data().balance - amount
+});
     });
 
     alert("Withdrawal request submitted successfully.");
