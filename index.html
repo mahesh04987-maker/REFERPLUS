@@ -1589,6 +1589,72 @@ referralOutput.textContent =
     console.error(error);
   }
 };
+  // Withdrawal Request System
+const withdrawBtn = el("requestWithdrawal");
+
+withdrawBtn.onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return alert("Please login first.");
+
+  const amount = Number(el("withdrawAmount").value);
+  const upiId = el("withdrawUpi").value.trim();
+
+  if (!Number.isSafeInteger(amount) || amount < 399) {
+    return alert("Minimum withdrawal is ₹399.");
+  }
+
+  if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(upiId) || upiId.length > 100) {
+    return alert("Enter a valid UPI ID.");
+  }
+
+  withdrawBtn.disabled = true;
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    const db = getFirestore(app);
+
+    await fs.runTransaction(db, async tx => {
+      const walletRef = fs.doc(db, "Wallets", user.uid);
+      const requestRef = fs.doc(db, "withdrawals", user.uid);
+
+      const wallet = await tx.get(walletRef);
+      const existing = await tx.get(requestRef);
+
+      if (auth.currentUser?.uid !== user.uid) {
+        throw new Error("Session changed.");
+      }
+
+      if (existing.exists()) {
+        throw new Error("Withdrawal request already exists.");
+      }
+
+      if (!wallet.exists() || typeof wallet.data().balance !== "number" ||
+          wallet.data().balance < amount) {
+        throw new Error("Insufficient wallet balance.");
+      }
+
+      tx.set(requestRef, {
+        userId: user.uid,
+        amount: amount,
+        upiId: upiId,
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+    });
+
+    alert("Withdrawal request submitted successfully.");
+    el("withdrawAmount").value = "";
+    el("withdrawUpi").value = "";
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    withdrawBtn.disabled = false;
+  }
+};
 </script>
 
 </body>
