@@ -798,6 +798,152 @@ adminPanel.append(
 );
 
 el("course").appendChild(adminPanel);
+  const withdrawalBox = document.createElement("div");
+withdrawalBox.innerHTML = `
+  <h2>Withdrawal Requests</h2>
+  <button id="loadWithdrawalsBtn">Load Withdrawal Requests</button>
+  <div id="withdrawalResults"></div>
+`;
+adminPanel.appendChild(withdrawalBox);
+
+let withdrawalSession = 0;
+
+onAuthStateChanged(auth, () => {
+  withdrawalSession++;
+  el("withdrawalResults").replaceChildren();
+});
+
+el("loadWithdrawalsBtn").onclick = async () => {
+  const session = ++withdrawalSession;
+  const user = auth.currentUser;
+  const results = el("withdrawalResults");
+  if (!user) return;
+
+  const current = () =>
+    session === withdrawalSession &&
+    auth.currentUser?.uid === user.uid;
+
+  results.textContent = "Loading...";
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+    const db = getFirestore(app);
+
+    const admin = await fs.getDocFromServer(
+      fs.doc(db, "admins", user.uid)
+    );
+
+    if (!current()) return;
+    if (!admin.exists() || admin.data().active !== true) {
+      throw new Error("Access denied");
+    }
+
+    const requests = await fs.getDocsFromServer(
+      fs.query(
+        fs.collection(db, "withdrawals"),
+        fs.where("status", "in", ["pending", "approved"])
+      )
+    );
+
+    if (!current()) return;
+    results.replaceChildren();
+
+    if (requests.empty) {
+      results.textContent = "No pending requests";
+    }
+
+    requests.forEach(request => {
+      const data = request.data();
+      const row = document.createElement("div");
+      row.className = "card";
+      row.textContent =
+        "User: " + data.userId +
+        " | Amount: ₹" + data.amount +
+        " | UPI: " + data.upiId +
+        " | Status: " + data.status;
+
+      function addAction(label, status, expected) {
+        const btn = document.createElement("button");
+        btn.textContent = label;
+
+        btn.onclick = async () => {
+          if (!current()) return;
+
+          if (status === "paid" &&
+              !confirm("Have you actually sent the UPI payment?")) return;
+
+          if (status === "rejected" &&
+              !confirm("Reject request and refund wallet balance?")) return;
+
+          const buttons = row.querySelectorAll("button");
+          buttons.forEach(b => b.disabled = true);
+
+          try {
+            await fs.runTransaction(db, async tx => {
+              if (!current()) throw new Error("Session changed");
+
+              const snap = await tx.get(request.ref);
+
+              if (!current()) throw new Error("Session changed");
+
+              if (!snap.exists() || snap.data().status !== expected) {
+                throw new Error("Request already processed");
+              }
+
+              const record = snap.data();
+              const walletRef = fs.doc(db, "Wallets", record.userId);
+
+              if (status === "rejected") {
+                tx.update(walletRef, {
+                  balance: fs.increment(record.amount)
+                });
+              }
+
+              if (status === "paid") {
+                tx.update(walletRef, {
+                  totalWithdrawal: fs.increment(record.amount)
+                });
+              }
+
+              tx.update(request.ref, {
+                status: status,
+                [status === "paid" ? "paidAt" : "reviewedAt"]:
+                  fs.serverTimestamp()
+              });
+            });
+
+            if (!current()) return;
+            alert("Request " + status);
+            el("loadWithdrawalsBtn").click();
+
+          } catch (error) {
+            if (!current()) return;
+            alert(error.message);
+            buttons.forEach(b => b.disabled = false);
+          }
+        };
+
+        row.appendChild(btn);
+      }
+
+      if (data.status === "pending") {
+        addAction("Approve", "approved", "pending");
+        addAction("Reject", "rejected", "pending");
+      }
+
+      if (data.status === "approved") {
+        addAction("Mark as Paid", "paid", "approved");
+      }
+
+      results.appendChild(row);
+    });
+
+  } catch (error) {
+    if (current()) results.textContent = error.message;
+  }
+};
 // Admin Referral Panel
 const adminReferralBox = document.createElement("div");
 adminReferralBox.className = "card";
