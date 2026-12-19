@@ -1921,6 +1921,106 @@ withdrawBtn.onclick = async () => {
     withdrawBtn.disabled = false;
   }
 };
+  // Withdrawal History System
+const historyBox = document.createElement("div");
+historyBox.className = "card";
+
+historyBox.innerHTML = `
+  <h3>Withdrawal History</h3>
+  <button id="loadWithdrawHistory">
+    View Withdrawal History
+  </button>
+  <div id="withdrawHistoryResults"></div>
+`;
+
+withdrawBtn.insertAdjacentElement("afterend", historyBox);
+
+let historySession = 0;
+
+onAuthStateChanged(auth, () => {
+  historySession++;
+  el("withdrawHistoryResults").replaceChildren();
+});
+
+el("loadWithdrawHistory").onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return alert("Please login first.");
+
+  const session = ++historySession;
+  const results = el("withdrawHistoryResults");
+
+  const current = () =>
+    session === historySession &&
+    auth.currentUser?.uid === user.uid;
+
+  results.textContent = "Loading history...";
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    const db = getFirestore(app);
+
+    const snapshot = await fs.getDocsFromServer(
+      fs.query(
+        fs.collection(db, "withdrawals"),
+        fs.where("userId", "==", user.uid)
+      )
+    );
+
+    if (!current()) return;
+
+    results.replaceChildren();
+
+    if (snapshot.empty) {
+      results.textContent = "No withdrawal history";
+      return;
+    }
+
+    const records = snapshot.docs.map(d => d.data());
+
+    records.sort((a, b) =>
+      (b.createdAt?.toMillis?.() || 0) -
+      (a.createdAt?.toMillis?.() || 0)
+    );
+
+    records.forEach(data => {
+      const row = document.createElement("div");
+      row.className = "card";
+
+      const status = String(data.status || "Unknown");
+      const date = data.createdAt?.toDate?.()
+        .toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata"
+        }) || "Unavailable";
+
+      const amount = document.createElement("p");
+      amount.textContent = "Amount: ₹" + data.amount;
+
+      const dateLine = document.createElement("p");
+      dateLine.textContent = "Date: " + date;
+
+      const statusLine = document.createElement("p");
+      statusLine.textContent = "Status: " + status.toUpperCase();
+
+      statusLine.style.color =
+        status === "paid" ? "green" :
+        status === "rejected" ? "red" :
+        status === "approved" ? "blue" :
+        "#b7791f";
+
+      row.append(amount, dateLine, statusLine);
+      results.appendChild(row);
+    });
+
+  } catch (error) {
+    if (current()) {
+      results.textContent = "Unable to load withdrawal history.";
+      console.error(error);
+    }
+  }
+};
 </script>
 
 </body>
