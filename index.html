@@ -130,13 +130,13 @@ small{color:#567}
 <section id="withdraw">
 <div class="card">
 <h1>Withdraw</h1>
-<h2>₹0.00</h2>
+<h2 id="withdrawBalance">₹0.00</h2>
 <p>Proposed eligibility: 4 successful referrals</p>
 <p>Progress: 0/4</p>
 <progress value="0" max="4"></progress>
-<input placeholder="Withdrawal Amount" disabled>
-<input placeholder="UPI ID" disabled>
-<button disabled>Withdraw Unavailable</button>
+<input id="withdrawAmount" type="number" placeholder="Withdrawal Amount">
+<input id="withdrawUpi" placeholder="UPI ID">
+<button id="requestWithdrawal">Request Withdrawal</button>
 
 </div>
 </section>
