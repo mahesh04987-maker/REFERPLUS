@@ -132,8 +132,8 @@ small{color:#567}
 <h1>Withdraw</h1>
 <h2 id="withdrawBalance">₹0.00</h2>
 <p>Proposed eligibility: 4 successful referrals</p>
-<p>Progress: 0/4</p>
-<progress value="0" max="4"></progress>
+<p id="withdrawProgress">Progress: 0/4</p>
+<progress id="withdrawProgressBar" value="0" max="4"></progress>
 <input id="withdrawAmount" type="number" placeholder="Withdrawal Amount">
 <input id="withdrawUpi" placeholder="UPI ID">
 <button id="requestWithdrawal">Request Withdrawal</button>
@@ -1461,6 +1461,10 @@ withdrawBalance.textContent = "Loading...";
     walletBalance.textContent =
       "₹" + balance.toFixed(2);
 withdrawBalance.textContent = walletBalance.textContent;
+    const count = snap.data()?.verifiedDirectCount ?? 0;
+el("withdraw").querySelector("progress").value = count;
+el("withdraw").querySelectorAll("p")[1].textContent =
+  "Progress: " + Math.min(count, 4) + "/4";
   } catch (error) {
     if (request !== walletRequest) return;
     walletBalance.textContent = "Unable to load balance";
