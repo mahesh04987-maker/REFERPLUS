@@ -137,6 +137,7 @@ small{color:#567}
 <progress id="withdrawProgressBar" value="0" max="4"></progress>
 <input id="withdrawAmount" type="number" placeholder="Withdrawal Amount">
 <input id="withdrawUpi" placeholder="UPI ID">
+  <input id="withdrawName" type="text" placeholder="UPI Account Holder Name" maxlength="100" required>
 <button id="requestWithdrawal">Request Withdrawal</button>
 
 </div>
@@ -932,6 +933,7 @@ el("loadWithdrawalsBtn").onclick = async () => {
         "User: " + data.userId +
         " | Amount: ₹" + data.amount +
         " | UPI: " + data.upiId +
+        " | Name: " + (data.accountHolderName || "Not provided") +
         " | Status: " + data.status;
 
       function addAction(label, status, expected) {
@@ -1827,7 +1829,8 @@ withdrawBtn.onclick = async () => {
 
   const amount = Number(el("withdrawAmount").value);
   const upiId = el("withdrawUpi").value.trim();
-
+const accountHolderName = el("withdrawName").value.trim();
+if (!accountHolderName || accountHolderName.length > 100) return alert("Enter a valid UPI Account Holder Name.");
   if (!Number.isSafeInteger(amount) || amount < 399) {
     return alert("Minimum withdrawal is ₹399.");
   }
@@ -1892,6 +1895,7 @@ withdrawBtn.onclick = async () => {
         userId: user.uid,
         amount: amount,
         upiId: upiId,
+        accountHolderName: accountHolderName,
         status: "pending",
         createdAt: fs.serverTimestamp()
       });
@@ -1904,7 +1908,7 @@ withdrawBtn.onclick = async () => {
 
     el("withdrawAmount").value = "";
     el("withdrawUpi").value = "";
-
+el("withdrawName").value = "";
     try {
       if (auth.currentUser?.uid === user.uid) {
         await loadWallet(auth.currentUser);
