@@ -89,7 +89,7 @@ small{color:#567}
 <h2 class="price">₹299</h2>
 <p>60 Days Access</p>
 <button onclick="show('account')">Get Started</button>
-<p><small>Course purchase coming soon.</small></p>
+
 </div>
 </section>
 
@@ -101,7 +101,7 @@ small{color:#567}
 <h3>Sample Lesson</h3>
 <p>Hello! How are you?</p>
 <p>I am fine, thank you.</p>
-<p>Full course not activated.</p>
+
 </div>
 </section>
 
@@ -137,7 +137,7 @@ small{color:#567}
 <input placeholder="Withdrawal Amount" disabled>
 <input placeholder="UPI ID" disabled>
 <button disabled>Withdraw Unavailable</button>
-<p><small>Demo only. Withdrawal rules pending legal review.</small></p>
+
 </div>
 </section>
 
@@ -1387,15 +1387,15 @@ document.querySelector("main").appendChild(policyPage);
 // Wallet Balance System
 const walletBalance = el("earn").querySelector(".price");
 let walletRequest = 0;
-
+const withdrawBalance = el("withdraw").querySelector("h2");
 async function loadWallet(user) {
   const request = ++walletRequest;
   walletBalance.textContent = "Please login";
-
+withdrawBalance.textContent = "Please login";
   if (!user) return;
 
   walletBalance.textContent = "Loading...";
-
+withdrawBalance.textContent = "Loading...";
   try {
     const snap = await getDocFromServer(
       doc(getFirestore(app), "Wallets", user.uid)
@@ -1415,10 +1415,11 @@ async function loadWallet(user) {
 
     walletBalance.textContent =
       "₹" + balance.toFixed(2);
-
+withdrawBalance.textContent = walletBalance.textContent;
   } catch (error) {
     if (request !== walletRequest) return;
     walletBalance.textContent = "Unable to load balance";
+    withdrawBalance.textContent = walletBalance.textContent;
     console.error(error);
   }
 }
