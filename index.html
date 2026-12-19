@@ -924,6 +924,14 @@ loadPaymentsBtn.onclick = async () => {
             }
 const referralRef = fs.doc(db, "referrals", p.userId);
 const referralSnap = await tx.get(referralRef);
+            const walletRef = fs.doc(db, "Wallets", p.userId);
+const walletSnap = await tx.get(walletRef);
+
+if (!walletSnap.exists()) {
+  tx.set(walletRef, {
+    balance: 0
+  });
+}
             const expiry = fs.Timestamp.fromMillis(
               Date.now() + 60 * 24 * 60 * 60 * 1000
             );
