@@ -924,6 +924,9 @@ loadPaymentsBtn.onclick = async () => {
             }
 const referralRef = fs.doc(db, "referrals", p.userId);
 const referralSnap = await tx.get(referralRef);
+            const commissionReferrerId = referralSnap.exists() ? referralSnap.data().referrerId : null;
+            const commissionWalletRef = commissionReferrerId ? fs.doc(db, "Wallets", commissionReferrerId) : null;
+            const commissionWalletSnap = commissionWalletRef ? await tx.get(commissionWalletRef) : null;
             const walletRef = fs.doc(db, "Wallets", p.userId);
 const walletSnap = await tx.get(walletRef);
 
@@ -935,7 +938,19 @@ if (!walletSnap.exists()) {
             const expiry = fs.Timestamp.fromMillis(
               Date.now() + 60 * 24 * 60 * 60 * 1000
             );
-
+if (
+  commissionWalletRef &&
+  commissionReferrerId !== p.userId &&
+  referralSnap.exists() &&
+  !referralSnap.data().verifiedAt &&
+  referralSnap.data().verified === false
+) {
+  tx.set(commissionWalletRef, {
+    balance: (commissionWalletSnap.exists()
+      ? Number(commissionWalletSnap.data().balance ?? 0)
+      : 0) + 100
+  }, { merge: true });
+}
             tx.update(payment.ref, {
               status: "approved",
               approvedAt: fs.serverTimestamp(),
