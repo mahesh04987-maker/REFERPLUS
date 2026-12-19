@@ -701,14 +701,84 @@ paymentPage.innerHTML = `
 `;
 
 document.body.appendChild(paymentPage);
+const subscriptionButton = el("subscribeBtn");
+let subscriptionCheck = 0;
+let subscriptionTimer;
 
-el("subscribeBtn").onclick = async () => {
+async function updateSubscriptionButton(user) {
+  const check = ++subscriptionCheck;
+  clearTimeout(subscriptionTimer);
+
+  subscriptionButton.disabled = true;
+  subscriptionButton.textContent = "Checking...";
+  subscriptionButton.style.background = "#999";
+
+  if (!user) {
+    subscriptionButton.disabled = false;
+    subscriptionButton.textContent = "SUBSCRIBE";
+    subscriptionButton.style.background = "";
+    return false;
+  }
+
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "users", user.uid)
+    );
+
+    if (check !== subscriptionCheck ||
+        auth.currentUser?.uid !== user.uid) return false;
+
+    const data = snap.data();
+    const remaining =
+      (data?.expiresAt?.toMillis?.() || 0) - Date.now();
+
+    if (data?.isPaid === true && remaining > 0) {
+      const days = Math.ceil(remaining / 86400000);
+
+      subscriptionButton.textContent =
+        "Already Subscribed (" + days + " Days Left)";
+
+      subscriptionTimer = setTimeout(
+        () => updateSubscriptionButton(auth.currentUser),
+        Math.min(remaining, 60000)
+      );
+
+      return false;
+    }
+
+    subscriptionButton.disabled = false;
+    subscriptionButton.textContent = "SUBSCRIBE";
+    subscriptionButton.style.background = "";
+    return true;
+
+  } catch (error) {
+    if (check === subscriptionCheck) {
+      subscriptionButton.textContent = "Unable to verify";
+      subscriptionTimer = setTimeout(
+        () => updateSubscriptionButton(auth.currentUser),
+        10000
+      );
+    }
+    return false;
+  }
+}
+
+onAuthStateChanged(auth, updateSubscriptionButton);
+
+subscriptionButton.onclick = async () => {
   await auth.authStateReady();
-  if (!auth.currentUser) {
+
+  const user = auth.currentUser;
+
+  if (!user) {
     alert("Please login first.");
     return;
   }
-  paymentPage.style.display = "block";
+
+  if (await updateSubscriptionButton(user) &&
+      auth.currentUser?.uid === user.uid) {
+    paymentPage.style.display = "block";
+  }
 };
 
 el("closePayment").onclick = () => {
