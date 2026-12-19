@@ -927,6 +927,30 @@ const referralSnap = await tx.get(referralRef);
             const commissionReferrerId = referralSnap.exists() ? referralSnap.data().referrerId : null;
             const commissionWalletRef = commissionReferrerId ? fs.doc(db, "Wallets", commissionReferrerId) : null;
             const commissionWalletSnap = commissionWalletRef ? await tx.get(commissionWalletRef) : null;
+            const extraCommissions = [];
+const seenReferrers = new Set([p.userId, commissionReferrerId]);
+let nextReferrer = commissionReferrerId;
+
+for (const amount of [50, 25, 15, 10]) {
+  if (!nextReferrer) break;
+
+  const parentSnap = await tx.get(
+    fs.doc(db, "Referrals", nextReferrer)
+  );
+
+  if (!parentSnap.exists()) break;
+
+  nextReferrer = parentSnap.data().referrerId;
+
+  if (!nextReferrer || seenReferrers.has(nextReferrer)) break;
+
+  seenReferrers.add(nextReferrer);
+
+  extraCommissions.push({
+    ref: fs.doc(db, "Wallets", nextReferrer),
+    amount: amount
+  });
+}
             const walletRef = fs.doc(db, "Wallets", p.userId);
 const walletSnap = await tx.get(walletRef);
 
@@ -950,6 +974,11 @@ if (
       ? Number(commissionWalletSnap.data().balance ?? 0)
       : 0) + 100
   }, { merge: true });
+  for (const item of extraCommissions) {
+  tx.set(item.ref, {
+    balance: fs.increment(item.amount)
+  }, { merge: true });
+}
 }
             tx.update(payment.ref, {
               status: "approved",
