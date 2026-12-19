@@ -967,7 +967,7 @@ if (
   commissionReferrerId !== p.userId &&
   referralSnap.exists() &&
   !referralSnap.data().verifiedAt &&
-  referralSnap.data().verified === false
+  referralSnap.data().verified !== true
 ) {
   tx.set(commissionWalletRef, {
     balance: (commissionWalletSnap.exists()
