@@ -1747,11 +1747,12 @@ referralOutput.textContent =
     console.error(error);
   }
 };
-  // Withdrawal Request System
+// Withdrawal Request System
 const withdrawBtn = el("requestWithdrawal");
 
 withdrawBtn.onclick = async () => {
   const user = auth.currentUser;
+
   if (!user) return alert("Please login first.");
 
   const amount = Number(el("withdrawAmount").value);
@@ -1773,45 +1774,76 @@ withdrawBtn.onclick = async () => {
     );
 
     const db = getFirestore(app);
+    const requestRef = fs.doc(fs.collection(db, "withdrawals"));
 
     await fs.runTransaction(db, async tx => {
       const walletRef = fs.doc(db, "Wallets", user.uid);
-      const requestRef = fs.doc(db, "withdrawals", user.uid);
-
       const wallet = await tx.get(walletRef);
-      const existing = await tx.get(requestRef);
+
+      if (!wallet.exists()) {
+        throw new Error("Wallet not found.");
+      }
+
+      const data = wallet.data();
+
+      const legacyRef = fs.doc(db, "withdrawals", user.uid);
+      const legacy = await tx.get(legacyRef);
+
+      const last = data.lastWithdrawalId
+        ? await tx.get(fs.doc(db, "withdrawals", data.lastWithdrawalId))
+        : null;
 
       if (auth.currentUser?.uid !== user.uid) {
         throw new Error("Session changed.");
       }
 
-      if (existing.exists()) {
-        throw new Error("Withdrawal request already exists.");
+      if (legacy.exists() &&
+          !["paid", "rejected"].includes(legacy.data().status)) {
+        throw new Error("Your previous withdrawal is still active.");
       }
 
-      if (!wallet.exists() || typeof wallet.data().balance !== "number" ||
-          wallet.data().balance < amount) {
+      if (data.lastWithdrawalId &&
+          (!last || !last.exists() ||
+          !["paid", "rejected"].includes(last.data().status))) {
+        throw new Error("Your previous withdrawal is still active.");
+      }
+
+      if (!Number.isSafeInteger(data.balance) ||
+          data.balance < amount) {
         throw new Error("Insufficient wallet balance.");
       }
-if (!Number.isInteger(wallet.data().verifiedDirectCount) ||
-    wallet.data().verifiedDirectCount < 4) {
-  throw new Error("Minimum 4 verified direct referrals required.");
-}
+
+      if (!Number.isInteger(data.verifiedDirectCount) ||
+          data.verifiedDirectCount < 4) {
+        throw new Error("Minimum 4 verified direct referrals required.");
+      }
+
       tx.set(requestRef, {
         userId: user.uid,
         amount: amount,
         upiId: upiId,
         status: "pending",
-        createdAt: serverTimestamp()
+        createdAt: fs.serverTimestamp()
       });
+
       tx.update(walletRef, {
-  balance: wallet.data().balance - amount
-});
+        balance: data.balance - amount,
+        lastWithdrawalId: requestRef.id
+      });
     });
-await loadWallet(auth.currentUser);
-    alert("Withdrawal request submitted successfully.");
+
     el("withdrawAmount").value = "";
     el("withdrawUpi").value = "";
+
+    try {
+      if (auth.currentUser?.uid === user.uid) {
+        await loadWallet(auth.currentUser);
+      }
+    } catch (refreshError) {
+      console.error(refreshError);
+    }
+
+    alert("Withdrawal request submitted successfully.");
 
   } catch (error) {
     alert(error.message);
