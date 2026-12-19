@@ -935,7 +935,7 @@ for (const amount of [50, 25, 15, 10]) {
   if (!nextReferrer) break;
 
   const parentSnap = await tx.get(
-    fs.doc(db, "Referrals", nextReferrer)
+    fs.doc(db, "referrals", nextReferrer)
   );
 
   if (!parentSnap.exists()) break;
