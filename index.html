@@ -1808,7 +1808,7 @@ if (!Number.isInteger(wallet.data().verifiedDirectCount) ||
   balance: wallet.data().balance - amount
 });
     });
-
+await loadWallet(auth.currentUser);
     alert("Withdrawal request submitted successfully.");
     el("withdrawAmount").value = "";
     el("withdrawUpi").value = "";
