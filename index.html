@@ -1573,7 +1573,52 @@ networkBtn.onclick = async () => {
         auth.currentUser?.uid !== user.uid) return;
 
     if (admin.data()?.active !== true) {
-      return directNetworkHandler();
+      const summary = await fs.getDocFromServer(
+  fs.doc(db, "networkSummaries", user.uid)
+);
+
+if (request !== networkRequest ||
+    auth.currentUser?.uid !== user.uid) return;
+
+if (!summary.exists()) {
+  return directNetworkHandler();
+}
+
+const data = summary.data();
+const rates = [100, 50, 25, 15, 10];
+const rows = [];
+let earnings = 0;
+let complete = true;
+
+rows.push("Total Direct Referrals: " +
+  (data.level1Total ?? "Pending"));
+
+for (let i = 1; i <= 5; i++) {
+  const total = data[`level${i}Total`];
+  const verified = data[`level${i}Verified`];
+
+  if (!Number.isInteger(total) ||
+      !Number.isInteger(verified)) {
+    complete = false;
+    rows.push(`Level ${i}: Pending`);
+    continue;
+  }
+
+  const amount = verified * rates[i - 1];
+  earnings += amount;
+
+  rows.push(
+    `Level ${i}: Total ${total} | Verified ${verified} | Earnings ₹${amount}`
+  );
+}
+
+rows.push(complete
+  ? `Total Earnings: ₹${earnings}`
+  : `Partial Earnings: ₹${earnings}`);
+
+networkResult.style.whiteSpace = "pre-line";
+networkResult.textContent = rows.join("\n");
+return;
     }
 
     let parents = [user.uid];
