@@ -1673,6 +1673,112 @@ return;
     console.error(error);
   }
 };
+  const previousNetworkHandler = networkBtn.onclick;
+let networkSyncRunning = false;
+
+networkBtn.onclick = async () => {
+  await previousNetworkHandler();
+
+  const user = auth.currentUser;
+  if (!user || networkSyncRunning) return;
+
+  networkSyncRunning = true;
+
+  try {
+    const fs = await import(
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
+    );
+
+    const db = getFirestore(app);
+
+    const admin = await fs.getDocFromServer(
+      fs.doc(db, "admins", user.uid)
+    );
+
+    if (admin.data()?.active !== true) return;
+
+    const snap = await fs.getDocsFromServer(
+      fs.collection(db, "referrals")
+    );
+
+    const children = new Map();
+    const users = new Set();
+
+    for (const item of snap.docs) {
+      const data = item.data();
+      users.add(item.id);
+
+      if (!data.referrerId) continue;
+
+      users.add(data.referrerId);
+
+      if (!children.has(data.referrerId)) {
+        children.set(data.referrerId, []);
+      }
+
+      children.get(data.referrerId).push({
+        uid: item.id,
+        verified: data.verified === true
+      });
+    }
+
+    const old = await fs.getDocsFromServer(
+      fs.collection(db, "networkSummaries")
+    );
+
+    for (const item of old.docs) {
+      users.add(item.id);
+    }
+
+    for (const uid of users) {
+      if (auth.currentUser?.uid !== user.uid) return;
+
+      let parents = [uid];
+      const visited = new Set(parents);
+      const summary = {};
+
+      for (let level = 1; level <= 5; level++) {
+        const next = [];
+        let verified = 0;
+
+        for (const parent of parents) {
+          for (const child of children.get(parent) || []) {
+            if (visited.has(child.uid)) continue;
+
+            visited.add(child.uid);
+            next.push(child.uid);
+
+            if (child.verified) verified++;
+          }
+        }
+
+        summary[`level${level}Total`] = next.length;
+        summary[`level${level}Verified`] = verified;
+
+        parents = next;
+      }
+
+      summary.updatedAt = fs.serverTimestamp();
+
+      await fs.setDoc(
+        fs.doc(db, "networkSummaries", uid),
+        summary
+      );
+    }
+
+    if (auth.currentUser?.uid === user.uid) {
+      alert("Network summaries updated successfully.");
+    }
+
+  } catch (error) {
+    console.error(error);
+    if (auth.currentUser?.uid === user.uid) {
+      alert("Network summary update failed.");
+    }
+  } finally {
+    networkSyncRunning = false;
+  }
+};
   el("board").querySelector(".card").innerHTML = `
   <h1>Leaderboard</h1>
   <div style="text-align:center;padding:30px;">
