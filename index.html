@@ -65,7 +65,7 @@ small{color:#567}
 
 <main>
 
-<section id="home" class="active">
+<section id="home"
 <div class="card hero">
 <h1>Learn English.<br>Build Confidence.</h1>
 <p>Your journey towards better communication.</p>
@@ -73,7 +73,7 @@ small{color:#567}
 <h2 class="price">₹299</h2>
 <p>60 Days Course Access</p>
 <button onclick="show('learn')">Explore Course</button>
-<button onclick="show('account')">Register / Login</button>
+
 </div>
 </section>
 
@@ -164,7 +164,7 @@ small{color:#567}
 </div>
 </section>
 
-<section id="account">
+<section id="account" class="active">
 <div class="card">
 
 <h1>My Account</h1>
@@ -257,6 +257,9 @@ n.style.display=n.style.display==='block'?'none':'block';
 }
 
 function show(id){
+  if (document.getElementById("dashboard").hidden) {
+  id = "account";
+}
 document.querySelectorAll('section').forEach(s=>{
 s.classList.remove('active');
 });
@@ -481,7 +484,7 @@ el("otp").value="";
 el("otpBox").hidden=true;
 
 renderUser(result.user);
-
+show("home");
 try{
 await sendEmailVerification(result.user);
 status("Account created. Please verify your email.");
@@ -528,6 +531,7 @@ return status("Phone verification is required.");
 
 el("loginPassword").value="";
 renderUser(result.user);
+  show("home");
 status("Login successful.");
 
 }catch(error){
@@ -570,6 +574,7 @@ onAuthStateChanged(auth,user=>{
 
 if(!registrationBusy){
 renderUser(user);
+  show(el("dashboard").hidden ? "account" : "home");
 }
 
 });
