@@ -228,7 +228,7 @@ small{color:#567}
 <p id="displayEmail"></p>
 <p id="displayPhone"></p>
 
-<p>Course Status: Not Activated</p>
+<p>Course Status: <span id="courseStatus">Checking...</span></p>
 
 <button onclick="show('course')">My Course</button>
 
@@ -584,7 +584,6 @@ el("sendButton").disabled=false;
 el("loginButton").disabled=false;
 el("resetButton").disabled=false;
 
-status("Firebase initialized. Registration test available.");
 // Temporary Firestore security test
 import {
   getFirestore,
@@ -1433,7 +1432,30 @@ async function checkReferralAccess(user) {
 }
 
 onAuthStateChanged(auth, checkReferralAccess);
+onAuthStateChanged(auth, async (user) => {
+  const s = document.getElementById("courseStatus");
+  s.textContent = "Checking...";
 
+  if (!user) return;
+
+  try {
+    const snap = await getDocFromServer(
+      doc(getFirestore(app), "users", user.uid)
+    );
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    const data = snap.data();
+
+    s.textContent = data?.isPaid === true &&
+      data?.expiresAt?.toMillis() > Date.now()
+      ? "Activated"
+      : "Not Activated";
+
+  } catch {
+    s.textContent = "Unable to check status";
+  }
+});
 document.querySelector(
   'button[onclick="show(\'refer\')"]'
 ).addEventListener("click", () => {
