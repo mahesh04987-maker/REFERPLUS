@@ -48,7 +48,7 @@ small{color:#567}
 
 <header>
 <b>REFER PLUS</b>
-<button onclick="menu()">☰ Menu</button>
+<button id="menuBtn" onclick="menu()" style="display:none">☰ Menu</button>
 </header>
 
 <nav id="nav">
@@ -329,7 +329,8 @@ user.providerData.some(p=>p.providerId==="password")
 
 el("authForms").hidden=complete;
 el("dashboard").hidden=!complete;
-
+el("menuBtn").style.display = complete ? "" : "none";
+if (!complete) el("nav").style.display = "none";
 if(complete){
 el("displayName").textContent=user.displayName || "Member";
 el("displayEmail").textContent=user.email;
